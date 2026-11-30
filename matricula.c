@@ -6,7 +6,8 @@
 
 static const char *categoria_ibjjf(int idade)
 {
-    if (idade < 7) return"Mirim (4-6 anos)";
+    if (idade < 7)
+        return "Mirim (4-6 anos)";
     if (idade >= 7 && idade <= 9)
         return "Fraldinha (7-9 anos)";
     if (idade >= 10 && idade <= 12)
@@ -165,7 +166,44 @@ void listar_turmas()
                 encontrou = 1;
             }
         }
-        if (encontrou == 0)printf("\n\nNenhum aluno nesta categoria.\n");
+        if (encontrou == 0)
+            printf("\n\nNenhum aluno nesta categoria.\n");
+    }
+    fclose(file);
+    pausar();
+}
+
+void editar_aluno()
+{
+
+    int procurado;
+    Matricula aluno;
+    FILE *file;
+    file = fopen("Alunos.txt","r+b");
+
+    printf("\nInsira o ID a ser editado:");
+    scanf("%d", &procurado);
+
+    limpar_buffer();
+    while (fread(&aluno, sizeof(aluno), 1, file) == 1)
+    {
+        if (aluno.id == procurado)
+        {
+            printf("\nMatricula N-%02d", aluno.id);
+
+            printf("\nNome do Aluno: ");
+            scanf(" %49[^\n]", aluno.nome);
+            limpar_buffer();
+
+            printf("\nIdade do Aluno ");
+            scanf("%d", &aluno.idade);
+            limpar_buffer();
+
+            fwrite(&aluno, sizeof(aluno), 1, file);
+            
+            printf("\nAluno matriculado na turma: %s\n", categoria_ibjjf(aluno.idade));
+            
+        }
     }
     fclose(file);
     pausar();

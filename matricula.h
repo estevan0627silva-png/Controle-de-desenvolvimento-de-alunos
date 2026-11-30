@@ -22,5 +22,6 @@ void matricular_aluno();
 void listar_matriculas();
 int gerar_id();
 void listar_turmas();
+void editar_aluno();
 
 #endif

@@ -14,6 +14,7 @@ int main()
         printf("1 - Matricular\n");
         printf("2 - Listar Alunos\n");
         printf("3 - Listar Turmas\n");
+        printf("4 - Editar Matricula\n");
         printf("0 - Fechar\n");
         scanf("%d", &opcao);
         limpar_buffer();
@@ -23,20 +24,22 @@ int main()
         case 1:
           
            matricular_aluno();
-          
-            break;
+           break;
 
         case 2:
             
             listar_matriculas();
-            
             break;
         
         case 3:
 
             listar_turmas();
+            break;
 
-        break;
+        case 4:
+            printf("\nentrou no 4\n");
+            void editar_aluno();
+            break;
 
         default:
             break;
