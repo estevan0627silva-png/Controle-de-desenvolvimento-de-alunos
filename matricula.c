@@ -36,93 +36,117 @@ static const char *categoria_ibjjf(int idade)
     return "Fora das categorias (<4 anos)";
 }
 
-void inscrever_atleta()
+int carregar_inscricoes(Inscricao inscritos[])
 {
-
-    FILE *file = fopen("Inscritos.txt", "ab");
-
+    int qtd = 0;
+    FILE *file = fopen("Inscritos.txt", "rb");
     if (file == NULL)
     {
-        printf("ERRO AO CARREGAR ARQUIVO!");
+        return 0;
+    }
+
+    while (qtd < MAX_INSCRITOS && fread(&inscritos[qtd], sizeof(Inscricao), 1, file) == 1)
+    {
+        qtd++;
+    }
+
+    fclose(file);
+    return qtd;
+}
+
+void salvar_inscricoes(Inscricao inscritos[], int qtd)
+{
+    FILE *file = fopen("Inscritos.txt", "wb");
+    if (file == NULL)
+    {
+        printf("ERRO AO SALVAR ARQUIVO!\n");
         pausar();
         return;
     }
 
-    Inscricao inscrito = {0};
+    if (qtd > 0)
+    {
+        fwrite(inscritos, sizeof(Inscricao), qtd, file);
+    }
 
-    inscrito.id = gerar_id();
-    limpar_tela();
-    printf("\nInscricao N-%02d", inscrito.id);
-
-    printf("\nNome do Atleta: ");
-    scanf(" %49[^\n]", inscrito.nome);
-    limpar_buffer();
-
-    printf("\nIdade do Atleta: ");
-    scanf("%d", &inscrito.idade);
-    limpar_buffer();
-
-    fwrite(&inscrito, sizeof(inscrito), 1, file);
     fclose(file);
-
-    printf("\nAtleta inscrito na categoria: %s\n", categoria_ibjjf(inscrito.idade));
-    pausar();
 }
 
-void listar_inscricoes()
+int gerar_id(Inscricao inscritos[], int qtd)
 {
-    FILE *file = fopen("Inscritos.txt", "rb");
-    if (file == NULL)
-    {
-        printf("Nenhuma inscricao encontrada (arquivo inexistente).\n");
-    }
-
-    else
-    {
-
-        Inscricao inscrito;
-        limpar_tela();
-        while (fread(&inscrito, sizeof(inscrito), 1, file) == 1)
-        {
-
-            printf("\n%s", inscrito.nome);
-            printf("\nInscricao N-%02d ", inscrito.id);
-            printf("\nIdade:%02d", inscrito.idade);
-            printf("\n\n");
-        }
-
-        fclose(file);
-    }
-
-    pausar();
-}
-
-int gerar_id()
-{
-    FILE *file = fopen("Inscritos.txt", "rb");
-    if (file == NULL)
-    {
-        printf("Nenhuma inscricao encontrada (arquivo inexistente).\n");
-        return 1;
-    }
-
-    Inscricao inscritos;
     int maior_id = 0;
 
-    while (fread(&inscritos, sizeof(inscritos), 1, file) == 1)
+    for (int i = 0; i < qtd; i++)
     {
-        if (inscritos.id > maior_id)
+        if (inscritos[i].id > maior_id)
         {
-            maior_id = inscritos.id;
+            maior_id = inscritos[i].id;
         }
     }
-    fclose(file);
+
     return maior_id + 1;
 }
 
-void listar_categorias()
+void inscrever_atleta(Inscricao inscritos[], int *qtd)
 {
+    limpar_tela();
 
+    if (*qtd >= MAX_INSCRITOS)
+    {
+        printf("Limite maximo de inscritos (%d) atingido!\n", MAX_INSCRITOS);
+        pausar();
+        return;
+    }
+
+    Inscricao novo = {0};
+    novo.id = gerar_id(inscritos, *qtd);
+
+    printf("\nInscricao N-%02d", novo.id);
+
+    printf("\nNome do Atleta: ");
+    scanf(" %49[^\n]", novo.nome);
+    limpar_buffer();
+
+    printf("\nIdade do Atleta: ");
+    while (scanf("%d", &novo.idade) != 1)
+    {
+        limpar_buffer();
+        printf("Idade invalida. Digite um numero: ");
+    }
+    limpar_buffer();
+
+    inscritos[*qtd] = novo;
+    (*qtd)++;
+    salvar_inscricoes(inscritos, *qtd);
+
+    printf("\nAtleta inscrito na categoria: %s\n", categoria_ibjjf(novo.idade));
+    pausar();
+}
+
+void listar_inscricoes(Inscricao inscritos[], int qtd)
+{
+    limpar_tela();
+
+    if (qtd == 0)
+    {
+        printf("Nenhuma inscricao encontrada.\n");
+        pausar();
+        return;
+    }
+
+    for (int i = 0; i < qtd; i++)
+    {
+        printf("\n%s", inscritos[i].nome);
+        printf("\nInscricao N-%02d", inscritos[i].id);
+        printf("\nIdade: %02d", inscritos[i].idade);
+        printf("\n");
+    }
+
+    pausar();
+}
+
+void listar_categorias(Inscricao inscritos[], int qtd)
+{
     const char *categorias[] = {
         "Mirim (4-6 anos)",
         "Fraldinha (7-9 anos)",
@@ -140,97 +164,96 @@ void listar_categorias()
         "Fora das categorias (<4 anos)"};
     int total_categorias = sizeof(categorias) / sizeof(categorias[0]);
 
-    FILE *file = fopen("Inscritos.txt", "rb");
-    if (file == NULL)
+    limpar_tela();
+
+    if (qtd == 0)
     {
-        printf("Nenhuma inscricao encontrada (arquivo inexistente).\n");
+        printf("Nenhuma inscricao encontrada.\n");
         pausar();
         return;
     }
 
-    limpar_tela();
     printf("=== INSCRITOS POR CATEGORIA ===\n\n");
 
     for (int i = 0; i < total_categorias; i++)
     {
-
-        Inscricao inscrito;
         int encontrou = 0;
-        printf("\n\n==%s==", categorias[i]);
-        rewind(file);
+        printf("\n\n== %s ==", categorias[i]);
 
-        while (fread(&inscrito, sizeof(inscrito), 1, file) == 1)
+        for (int j = 0; j < qtd; j++)
         {
-            if (strcmp(categoria_ibjjf(inscrito.idade), categorias[i]) == 0)
+            if (strcmp(categoria_ibjjf(inscritos[j].idade), categorias[i]) == 0)
             {
                 printf("\n");
-                printf("\nNome:%s", inscrito.nome);
-                printf("\nInscricao N-%02d", inscrito.id);
-                printf("\nIdade:%d", inscrito.idade);
+                printf("\nNome: %s", inscritos[j].nome);
+                printf("\nInscricao N-%02d", inscritos[j].id);
+                printf("\nIdade: %d", inscritos[j].idade);
                 encontrou = 1;
             }
         }
+
         if (encontrou == 0)
-            printf("\n\nNenhum inscrito nesta categoria.\n");
+        {
+            printf("\nNenhum inscrito nesta categoria.\n");
+        }
     }
-    fclose(file);
+
     pausar();
 }
 
-void editar_inscricao()
+void editar_inscricao(Inscricao inscritos[], int qtd)
 {
-    int encontrado = 0;
-    int procurado;
-    Inscricao inscrito;
-    FILE *file;
     limpar_tela();
-    file = fopen("Inscritos.txt", "r+b");
 
-    if(file == NULL){
-        printf("Nenhuma inscricao encontrada (arquivo inexistente).\n");
+    if (qtd == 0)
+    {
+        printf("Nenhuma inscricao encontrada.\n");
         pausar();
         return;
     }
-        
-    
 
-    printf("\nInsira o ID a ser editado:");
-    scanf("%d", &procurado);
+    int procurado;
+    int encontrado = 0;
 
-    limpar_buffer();
-    while (fread(&inscrito, sizeof(inscrito), 1, file) == 1)
+    printf("\nInsira o ID a ser editado: ");
+    if (scanf("%d", &procurado) != 1)
     {
-        if (inscrito.id == procurado)
-        {   encontrado = 1;
-            printf("\nInscricao N-%02d", inscrito.id);
+        limpar_buffer();
+        printf("\nID invalido!\n");
+        pausar();
+        return;
+    }
+    limpar_buffer();
+
+    for (int i = 0; i < qtd; i++)
+    {
+        if (inscritos[i].id == procurado)
+        {
+            encontrado = 1;
+            printf("\nInscricao N-%02d", inscritos[i].id);
 
             printf("\nNome do Atleta: ");
-            scanf(" %49[^\n]", inscrito.nome);
+            scanf(" %49[^\n]", inscritos[i].nome);
             limpar_buffer();
 
             printf("\nIdade do Atleta: ");
-            scanf("%d", &inscrito.idade);
+            while (scanf("%d", &inscritos[i].idade) != 1)
+            {
+                limpar_buffer();
+                printf("Idade invalida. Digite um numero: ");
+            }
             limpar_buffer();
 
-            fseek(file, -(long)sizeof(Inscricao), SEEK_CUR);
-            fwrite(&inscrito, sizeof(inscrito), 1, file);
-            
-            printf("\nAtleta inscrito na categoria: %s\n", categoria_ibjjf(inscrito.idade));
+            salvar_inscricoes(inscritos, qtd);
+            printf("\nAtleta inscrito na categoria: %s\n", categoria_ibjjf(inscritos[i].idade));
             break;
         }
-       
-            
     }
-    
-        if (encontrado == 0)
-        {
-             printf("\nInscrito com ID %d nao encontrado.\n", procurado);
-        }
-        
-       
-           
-      
-    
-    fclose(file);
+
+    if (encontrado == 0)
+    {
+        printf("\nInscrito com ID %d nao encontrado.\n", procurado);
+    }
+
     pausar();
 }

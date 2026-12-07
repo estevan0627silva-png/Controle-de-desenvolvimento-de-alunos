@@ -6,8 +6,8 @@
 typedef struct 
 {
    Inscricao pagador;
-    
-
+    int situaçao;
+    float valor;
 }Pagamento;
 
 

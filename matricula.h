@@ -1,21 +1,22 @@
 #ifndef MATRICULA_H
 #define MATRICULA_H
+
 #define MAX_INSCRITOS 50
 
-typedef struct 
+
+typedef struct
 {
-   int id;
-   char nome[50];
-   int idade;
+    int id;
+    char nome[50];
+    int idade;
+} Inscricao;
 
-}Inscricao;
-
-
-
-void inscrever_atleta();
-void listar_inscricoes();
-int gerar_id();
-void listar_categorias();
-void editar_inscricao();
+int carregar_inscricoes(Inscricao inscritos[]);
+void salvar_inscricoes(Inscricao inscritos[], int qtd);
+int gerar_id(Inscricao inscritos[], int qtd);
+void inscrever_atleta(Inscricao inscritos[], int *qtd);
+void listar_inscricoes(Inscricao inscritos[], int qtd);
+void listar_categorias(Inscricao inscritos[], int qtd);
+void editar_inscricao(Inscricao inscritos[], int qtd);
 
 #endif
