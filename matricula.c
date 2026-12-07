@@ -44,9 +44,11 @@ void matricular_aluno()
     if (file == NULL)
     {
         printf("ERRO AO CARREGAR ARQUIVO!");
+        pausar();
+        return;
     }
 
-    Matricula matricular;
+    Matricula matricular ={0};
 
     matricular.id = gerar_id();
     limpar_tela();
@@ -88,8 +90,10 @@ void listar_matriculas()
             printf("\nIdade:%02d", matricular.idade);
             printf("\n\n");
         }
+
+        fclose(file);
     }
-    fclose(file);
+
     pausar();
 }
 
@@ -175,11 +179,20 @@ void listar_turmas()
 
 void editar_aluno()
 {
-
+    int encontrado =0;
     int procurado;
     Matricula aluno;
     FILE *file;
+    limpar_tela();
     file = fopen("Alunos.txt","r+b");
+
+    if(file == NULL){
+        printf("Nenhuma matricula encontrada (arquivo inexistente).\n");
+        pausar();
+        return;
+    }
+        
+    
 
     printf("\nInsira o ID a ser editado:");
     scanf("%d", &procurado);
@@ -188,7 +201,7 @@ void editar_aluno()
     while (fread(&aluno, sizeof(aluno), 1, file) == 1)
     {
         if (aluno.id == procurado)
-        {
+        {   encontrado = 1;
             printf("\nMatricula N-%02d", aluno.id);
 
             printf("\nNome do Aluno: ");
@@ -199,12 +212,25 @@ void editar_aluno()
             scanf("%d", &aluno.idade);
             limpar_buffer();
 
+            fseek(file, -(long)sizeof(Matricula), SEEK_CUR);
             fwrite(&aluno, sizeof(aluno), 1, file);
             
             printf("\nAluno matriculado na turma: %s\n", categoria_ibjjf(aluno.idade));
-            
+            break;
         }
+       
+            
     }
+    
+        if ( encontrado == 0)
+        {
+             printf("\nAluno com ID %d nao encontrado.\n", procurado);
+        }
+        
+       
+           
+      
+    
     fclose(file);
     pausar();
 }

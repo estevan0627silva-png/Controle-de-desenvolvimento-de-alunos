@@ -10,12 +10,6 @@ typedef struct
 
 }Matricula;
 
-typedef struct  
-{
-  Matricula aluno;
-
-
-}Turmas;
 
 
 void matricular_aluno();

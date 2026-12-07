@@ -37,8 +37,8 @@ int main()
             break;
 
         case 4:
-            printf("\nentrou no 4\n");
-            void editar_aluno();
+          
+            editar_aluno();
             break;
 
         default:
