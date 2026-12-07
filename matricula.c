@@ -36,10 +36,10 @@ static const char *categoria_ibjjf(int idade)
     return "Fora das categorias (<4 anos)";
 }
 
-void matricular_aluno()
+void inscrever_atleta()
 {
 
-    FILE *file = fopen("Alunos.txt", "ab");
+    FILE *file = fopen("Inscritos.txt", "ab");
 
     if (file == NULL)
     {
@@ -48,46 +48,46 @@ void matricular_aluno()
         return;
     }
 
-    Matricula matricular ={0};
+    Inscricao inscrito = {0};
 
-    matricular.id = gerar_id();
+    inscrito.id = gerar_id();
     limpar_tela();
-    printf("\nMatricula N-%02d", matricular.id);
+    printf("\nInscricao N-%02d", inscrito.id);
 
-    printf("\nNome do Aluno: ");
-    scanf(" %49[^\n]", matricular.nome);
+    printf("\nNome do Atleta: ");
+    scanf(" %49[^\n]", inscrito.nome);
     limpar_buffer();
 
-    printf("\nIdade do Aluno ");
-    scanf("%d", &matricular.idade);
+    printf("\nIdade do Atleta: ");
+    scanf("%d", &inscrito.idade);
     limpar_buffer();
 
-    fwrite(&matricular, sizeof(matricular), 1, file);
+    fwrite(&inscrito, sizeof(inscrito), 1, file);
     fclose(file);
 
-    printf("\nAluno matriculado na turma: %s\n", categoria_ibjjf(matricular.idade));
+    printf("\nAtleta inscrito na categoria: %s\n", categoria_ibjjf(inscrito.idade));
     pausar();
 }
 
-void listar_matriculas()
+void listar_inscricoes()
 {
-    FILE *file = fopen("Alunos.txt", "rb");
+    FILE *file = fopen("Inscritos.txt", "rb");
     if (file == NULL)
     {
-        printf("Nenhuma matricula encontrada (arquivo inexistente).\n");
+        printf("Nenhuma inscricao encontrada (arquivo inexistente).\n");
     }
 
     else
     {
 
-        Matricula matricular;
+        Inscricao inscrito;
         limpar_tela();
-        while (fread(&matricular, sizeof(matricular), 1, file) == 1)
+        while (fread(&inscrito, sizeof(inscrito), 1, file) == 1)
         {
 
-            printf("\n%s", matricular.nome);
-            printf("\nMatricula N-%02d ", matricular.id);
-            printf("\nIdade:%02d", matricular.idade);
+            printf("\n%s", inscrito.nome);
+            printf("\nInscricao N-%02d ", inscrito.id);
+            printf("\nIdade:%02d", inscrito.idade);
             printf("\n\n");
         }
 
@@ -99,31 +99,31 @@ void listar_matriculas()
 
 int gerar_id()
 {
-    FILE *file = fopen("Alunos.txt", "rb");
+    FILE *file = fopen("Inscritos.txt", "rb");
     if (file == NULL)
     {
-        printf("Nenhuma matricula encontrada (arquivo inexistente).\n");
+        printf("Nenhuma inscricao encontrada (arquivo inexistente).\n");
         return 1;
     }
 
-    Matricula matriculados;
+    Inscricao inscritos;
     int maior_id = 0;
 
-    while (fread(&matriculados, sizeof(matriculados), 1, file) == 1)
+    while (fread(&inscritos, sizeof(inscritos), 1, file) == 1)
     {
-        if (matriculados.id > maior_id)
+        if (inscritos.id > maior_id)
         {
-            maior_id = matriculados.id;
+            maior_id = inscritos.id;
         }
     }
     fclose(file);
     return maior_id + 1;
 }
 
-void listar_turmas()
+void listar_categorias()
 {
 
-    const char *turmas[] = {
+    const char *categorias[] = {
         "Mirim (4-6 anos)",
         "Fraldinha (7-9 anos)",
         "Infantil (10-12 anos)",
@@ -138,56 +138,56 @@ void listar_turmas()
         "Master 6 (56-60 anos)",
         "Master 7+ (61+ anos)",
         "Fora das categorias (<4 anos)"};
-    int total_turmas = sizeof(turmas) / sizeof(turmas[0]);
+    int total_categorias = sizeof(categorias) / sizeof(categorias[0]);
 
-    FILE *file = fopen("Alunos.txt", "rb");
+    FILE *file = fopen("Inscritos.txt", "rb");
     if (file == NULL)
     {
-        printf("Nenhuma matricula encontrada (arquivo inexistente).\n");
+        printf("Nenhuma inscricao encontrada (arquivo inexistente).\n");
         pausar();
         return;
     }
 
     limpar_tela();
-    printf("=== TURMAS POR CATEGORIA ===\n\n");
+    printf("=== INSCRITOS POR CATEGORIA ===\n\n");
 
-    for (int i = 0; i < total_turmas; i++)
+    for (int i = 0; i < total_categorias; i++)
     {
 
-        Matricula aluno;
+        Inscricao inscrito;
         int encontrou = 0;
-        printf("\n\n==%s==", turmas[i]);
+        printf("\n\n==%s==", categorias[i]);
         rewind(file);
 
-        while (fread(&aluno, sizeof(aluno), 1, file) == 1)
+        while (fread(&inscrito, sizeof(inscrito), 1, file) == 1)
         {
-            if (strcmp(categoria_ibjjf(aluno.idade), turmas[i]) == 0)
+            if (strcmp(categoria_ibjjf(inscrito.idade), categorias[i]) == 0)
             {
                 printf("\n");
-                printf("\nNome:%s", aluno.nome);
-                printf("\nMatricula N-%02d", aluno.id);
-                printf("\nIdade:%d", aluno.idade);
+                printf("\nNome:%s", inscrito.nome);
+                printf("\nInscricao N-%02d", inscrito.id);
+                printf("\nIdade:%d", inscrito.idade);
                 encontrou = 1;
             }
         }
         if (encontrou == 0)
-            printf("\n\nNenhum aluno nesta categoria.\n");
+            printf("\n\nNenhum inscrito nesta categoria.\n");
     }
     fclose(file);
     pausar();
 }
 
-void editar_aluno()
+void editar_inscricao()
 {
-    int encontrado =0;
+    int encontrado = 0;
     int procurado;
-    Matricula aluno;
+    Inscricao inscrito;
     FILE *file;
     limpar_tela();
-    file = fopen("Alunos.txt","r+b");
+    file = fopen("Inscritos.txt", "r+b");
 
     if(file == NULL){
-        printf("Nenhuma matricula encontrada (arquivo inexistente).\n");
+        printf("Nenhuma inscricao encontrada (arquivo inexistente).\n");
         pausar();
         return;
     }
@@ -198,33 +198,33 @@ void editar_aluno()
     scanf("%d", &procurado);
 
     limpar_buffer();
-    while (fread(&aluno, sizeof(aluno), 1, file) == 1)
+    while (fread(&inscrito, sizeof(inscrito), 1, file) == 1)
     {
-        if (aluno.id == procurado)
+        if (inscrito.id == procurado)
         {   encontrado = 1;
-            printf("\nMatricula N-%02d", aluno.id);
+            printf("\nInscricao N-%02d", inscrito.id);
 
-            printf("\nNome do Aluno: ");
-            scanf(" %49[^\n]", aluno.nome);
+            printf("\nNome do Atleta: ");
+            scanf(" %49[^\n]", inscrito.nome);
             limpar_buffer();
 
-            printf("\nIdade do Aluno ");
-            scanf("%d", &aluno.idade);
+            printf("\nIdade do Atleta: ");
+            scanf("%d", &inscrito.idade);
             limpar_buffer();
 
-            fseek(file, -(long)sizeof(Matricula), SEEK_CUR);
-            fwrite(&aluno, sizeof(aluno), 1, file);
+            fseek(file, -(long)sizeof(Inscricao), SEEK_CUR);
+            fwrite(&inscrito, sizeof(inscrito), 1, file);
             
-            printf("\nAluno matriculado na turma: %s\n", categoria_ibjjf(aluno.idade));
+            printf("\nAtleta inscrito na categoria: %s\n", categoria_ibjjf(inscrito.idade));
             break;
         }
        
             
     }
     
-        if ( encontrado == 0)
+        if (encontrado == 0)
         {
-             printf("\nAluno com ID %d nao encontrado.\n", procurado);
+             printf("\nInscrito com ID %d nao encontrado.\n", procurado);
         }
         
        

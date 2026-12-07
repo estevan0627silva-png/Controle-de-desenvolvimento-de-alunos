@@ -11,10 +11,10 @@ int main()
     do
     {
         limpar_tela();
-        printf("1 - Matricular\n");
-        printf("2 - Listar Alunos\n");
-        printf("3 - Listar Turmas\n");
-        printf("4 - Editar Matricula\n");
+        printf("1 - Inscrever Atleta\n");
+        printf("2 - Listar Inscritos\n");
+        printf("3 - Listar Categorias\n");
+        printf("4 - Editar Inscricao\n");
         printf("0 - Fechar\n");
         scanf("%d", &opcao);
         limpar_buffer();
@@ -23,22 +23,22 @@ int main()
         {
         case 1:
           
-           matricular_aluno();
+           inscrever_atleta();
            break;
 
         case 2:
             
-            listar_matriculas();
+            listar_inscricoes();
             break;
         
         case 3:
 
-            listar_turmas();
+            listar_categorias();
             break;
 
         case 4:
           
-            editar_aluno();
+            editar_inscricao();
             break;
 
         default:

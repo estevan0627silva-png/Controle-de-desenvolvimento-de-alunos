@@ -1,6 +1,6 @@
 #ifndef MATRICULA_H
 #define MATRICULA_H
-#define MAX_ALUNOS 50
+#define MAX_INSCRITOS 50
 
 typedef struct 
 {
@@ -8,14 +8,14 @@ typedef struct
    char nome[50];
    int idade;
 
-}Matricula;
+}Inscricao;
 
 
 
-void matricular_aluno();
-void listar_matriculas();
+void inscrever_atleta();
+void listar_inscricoes();
 int gerar_id();
-void listar_turmas();
-void editar_aluno();
+void listar_categorias();
+void editar_inscricao();
 
 #endif
