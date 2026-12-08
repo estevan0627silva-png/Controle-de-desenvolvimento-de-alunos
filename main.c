@@ -2,12 +2,19 @@
 #include <string.h>
 #include "util.h"
 #include "matricula.h"
+#include "pagamento.h"
 
 int main()
 {
     Inscricao inscritos[MAX_INSCRITOS];
+    Pagamento pagamentos[MAX_INSCRITOS] = {0};
+    
+    
     int qtd_inscritos = carregar_inscricoes(inscritos);
     int opcao = -1;
+    carregar_pagamentos(inscritos, pagamentos, qtd_inscritos);
+
+    
 
     do
     {
@@ -17,6 +24,7 @@ int main()
         printf("2 - Listar Inscritos\n");
         printf("3 - Listar Categorias\n");
         printf("4 - Editar Inscricao\n");
+        printf("5 - Listar pagamentos\n");
         printf("0 - Fechar\n");
         printf("Opcao: ");
 
@@ -42,6 +50,10 @@ int main()
 
         case 4:
             editar_inscricao(inscritos, qtd_inscritos);
+            break;
+        
+        case 5:
+            listar_Pagamentos(pagamentos, qtd_inscritos);
             break;
 
         case 0:

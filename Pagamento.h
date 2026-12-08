@@ -6,10 +6,11 @@
 typedef struct 
 {
    Inscricao pagador;
-    int situaçao;
+    int situacao;
     float valor;
 }Pagamento;
 
-
+void carregar_pagamentos(Inscricao inscricoes[], Pagamento pagamentos[],int qtd);
+void listar_Pagamentos(Pagamento pagamentos[], int qtd);
 
 #endif
