@@ -201,33 +201,13 @@ void listar_categorias(Inscricao inscritos[], int qtd)
     pausar();
 }
 
-void editar_inscricao(Inscricao inscritos[], int qtd)
+void editar_inscricao_por_id(Inscricao inscritos[], int qtd, int id_procurado)
 {
-    limpar_tela();
-
-    if (qtd == 0)
-    {
-        printf("Nenhuma inscricao encontrada.\n");
-        pausar();
-        return;
-    }
-
-    int procurado;
     int encontrado = 0;
-
-    printf("\nInsira o ID a ser editado: ");
-    if (scanf("%d", &procurado) != 1)
-    {
-        limpar_buffer();
-        printf("\nID invalido!\n");
-        pausar();
-        return;
-    }
-    limpar_buffer();
 
     for (int i = 0; i < qtd; i++)
     {
-        if (inscritos[i].id == procurado)
+        if (inscritos[i].id == id_procurado)
         {
             encontrado = 1;
             printf("\nInscricao N-%02d", inscritos[i].id);
@@ -245,14 +225,42 @@ void editar_inscricao(Inscricao inscritos[], int qtd)
             limpar_buffer();
 
             salvar_inscricoes(inscritos, qtd);
-            printf("\nAtleta inscrito na categoria: %s\n", categoria_ibjjf(inscritos[i].idade));
+            printf("\nAtleta atualizado na categoria: %s\n", categoria_ibjjf(inscritos[i].idade));
             break;
         }
     }
 
     if (encontrado == 0)
     {
-        printf("\nInscrito com ID %d nao encontrado.\n", procurado);
+        printf("\nInscrito com ID %d nao encontrado.\n", id_procurado);
+    }
+
+    pausar();
+}
+
+void excluir_inscricao_por_id(Inscricao inscritos[], int *qtd, int id_procurado)
+{
+    int encontrado = 0;
+
+    for (int i = 0; i < *qtd; i++)
+    {
+        if (inscritos[i].id == id_procurado)
+        {
+            encontrado = 1;
+            for (int j = i; j < *qtd - 1; j++)
+            {
+                inscritos[j] = inscritos[j + 1];
+            }
+            (*qtd)--;
+            salvar_inscricoes(inscritos, *qtd);
+            printf("\nInscrito N-%02d excluido com sucesso!\n", id_procurado);
+            break;
+        }
+    }
+
+    if (encontrado == 0)
+    {
+        printf("\nInscrito com ID %d nao encontrado.\n", id_procurado);
     }
 
     pausar();

@@ -17,6 +17,7 @@ int gerar_id(Inscricao inscritos[], int qtd);
 void inscrever_atleta(Inscricao inscritos[], int *qtd);
 void listar_inscricoes(Inscricao inscritos[], int qtd);
 void listar_categorias(Inscricao inscritos[], int qtd);
-void editar_inscricao(Inscricao inscritos[], int qtd);
+void editar_inscricao_por_id(Inscricao inscritos[], int qtd, int id_procurado);
+void excluir_inscricao_por_id(Inscricao inscritos[], int *qtd, int id_procurado);
 
 #endif
